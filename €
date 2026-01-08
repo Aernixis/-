@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>About:Blank Launcher</title>
+
+<style>
+/* WARNING: NEVER REMOVE OR CHANGE ANY TOP-LEVEL GAMES OR DROPDOWNS. SEARCH FUNCTIONALITY MUST REMAIN (even though input is hidden). */
+:root {
+    --bg-main:#1e1e1e; /* Dark gray */
+    --bg-panel:#2a2a2a;
+    --bg-card:#333333;
+    --bg-hover:#444444;
+    --accent:#1bd96a; /* green arrows */
+    --accent-soft:rgba(27,217,106,.25);
+    --text-main:#e6e9ef;
+}
+
+*{margin:0;padding:0;box-sizing:border-box;user-select:none;}
+
+body{
+    font-family:Inter,system-ui,sans-serif;
+    color:var(--text-main);
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:40px 20px;
+    background-color: var(--bg-main);
+    background-image:
+      repeating-linear-gradient(45deg, rgba(255,255,255,0.02) 0px, rgba(255,255,255,0.02) 1px, transparent 1px, transparent 20px),
+      repeating-linear-gradient(-45deg, rgba(255,255,255,0.02) 0px, rgba(255,255,255,0.02) 1px, transparent 1px, transparent 20px),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    background-blend-mode: overlay;
+    background-size: cover;
+    background-repeat: repeat;
+}
+
+body::before {
+    content:"";
+    position:fixed;
+    top:0;left:0;
+    width:100%;height:100%;
+    z-index:-1;
+    background:inherit;
+    filter: grayscale(100%);
+}
+
+h1{font-size:3em;margin-bottom:20px;}
+
+/* Game grid */
+.game-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+    gap:18px;
+    width:100%;
+    max-width:1200px;
+}
+
+/* Buttons and dropdowns */
+button,.dropdown-btn{
+    background:var(--bg-card);
+    color:var(--text-main);
+    border:1px solid #1f2733;
+    padding:15px 20px;
+    font-size:15px;
+    border-radius:14px;
+    cursor:pointer;
+    width:100%;
+    text-align:left;
+}
+
+button:hover,.dropdown-btn:hover{
+    background:var(--bg-hover);
+    border-color:var(--accent);
+}
+
+.dropdown{position:relative;}
+
+/* Keep arrows green, override grayscale */
+.dropdown-btn::after,
+.scroll-arrow {
+    color: var(--accent);
+    filter: none;
+}
+
+.dropdown-btn::after{
+    content:'▶';
+    position:absolute;
+    right:16px;
+    top:50%;
+    transform:translateY(-50%);
+    transition:.25s;
+}
+
+.dropdown.open .dropdown-btn::after{
+    transform:translateY(-50%) rotate(90deg);
+}
+
+.dropdown-wrapper{
+    position:absolute;
+    top:calc(100% + 8px);
+    left:0;right:0;
+    opacity:0;
+    pointer-events:none;
+    transform:translateY(-8px);
+    transition:.25s;
+    z-index:999;
+}
+
+.dropdown.open .dropdown-wrapper{
+    opacity:1;
+    pointer-events:auto;
+    transform:translateY(0);
+}
+
+.dropdown-content-wrapper {
+    background: var(--bg-panel);
+    border-radius:16px;
+    border:1px solid #1f2733;
+    padding:8px;
+    position: relative;
+}
+
+.dropdown-scroll-viewport {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 300px;
+    overflow-y: auto;
+    scrollbar-width: none;
+    background: transparent;
+    margin-right: 0;
+    position: relative;
+}
+
+.dropdown-scroll-viewport::-webkit-scrollbar{
+    display:none;
+}
+
+.custom-scrollbar {
+    position: absolute;
+    top: 10px;
+    right: 6px;
+    width: 12px;
+    height: calc(100% - 20px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: transparent;
+}
+
+.scroll-arrow{
+    width:12px;
+    height:12px;
+    font-size:10px;
+    line-height:12px;
+    text-align:center;
+    cursor:pointer;
+}
+.scroll-arrow:hover{
+    background:var(--accent-soft);
+    border-radius:3px;
+}
+
+.scroll-track{
+    flex:1;
+    width:4px;
+    background: transparent;
+    border-radius: 4px;
+    position: relative;
+    margin:4px 0;
+}
+
+.scroll-thumb{
+    position:absolute;
+    top:0;
+    width:100%;
+    background:var(--accent);
+    border-radius:4px;
+}
+</style>
+</head>
+
+<body>
+<h1>about:blank</h1>
+
+<div class="game-grid" id="gameGrid">
+
+<!-- Top-level games -->
+<button onclick="launchNewTab('https://www.yoosfuhl.com/game/crazycattle3d/index.html')">Crazy Cattle 3D</button>
+<button onclick="launchNewTab('https://rocketgoal.io/')">Rocket Goal</button>
+<button onclick="launchNewTab('https://www.kodub.com/apps/polytrack')">Polytrack</button>
+<button onclick="launchNewTab('https://web.archive.org/web/20250725010651/https://game.randplays.com/balatro-online/index.html')">Balatro</button>
+<button onclick="launchNewTab('https://balatrodle.com')">Balatrodle</button>
+<button onclick="launchNewTab('https://drift-hunters.io/')">Drift Hunters</button>
+<button onclick="launchNewTab('https://www.gamenora.com/embed/ultrakill-prelude')">Ultrakill</button>
+<button onclick="launchNewTab('https://1games.io/ragdoll-playground')">People Playground</button>
+<button onclick="launchNewTab('https://gamesnacks.com/games/fullspeedracing')">Full Speed Racing</button>
+<button onclick="launchNewTab('https://block-blasts-online.github.io/games/block/index.html')">Block Blast</button>
+<button onclick="launchNewTab('https://swordslasher.com/games/subway-surfers/game.html')">Subway Surfers</button>
+<button onclick="launchNewTab('https://bagelcomics.com/games/getaway-shootout/index.html')">Getaway Shootout</button>
+<button onclick="launchNewTab('https://webs.iwishyouamerrynewyear.com/projects/rooftop-snipers/index.html')">Rooftop Snipers</button>
+<button onclick="launchNewTab('https://happywheels-game.com/')">Happy Wheels</button>
+
+<!-- DROPDOWN: Moto X3M -->
+<div class="dropdown">
+<div class="dropdown-btn" onclick="toggleDropdown(this)">Moto X3M</div>
+<div class="dropdown-wrapper"><div class="dropdown-content-wrapper">
+<div class="dropdown-content">
+<div class="dropdown-scroll-viewport">
+<button onclick="launchNewTab('https://www.yoosfuhl.com/game/motox3m/index.html')">Moto X3M</button>
+<button onclick="launchNewTab('https://www.yoosfuhl.com/game/motox3m-2/index.html')">Moto X3M 2</button>
+<button onclick="launchNewTab('https://www.yoosfuhl.com/game/motox3m-poolparty/index.html')">Moto X3M Pool Party</button>
+<button onclick="launchNewTab('https://www.yoosfuhl.com/game/motox3m-winter/index.html')">Moto X3M Winter</button>
+<button onclick="launchNewTab('https://www.yoosfuhl.com/game/motox3m-spookyland/index.html')">Moto X3M Spookyland</button>
+</div>
+<div class="custom-scrollbar">
+<div class="scroll-arrow up">▲</div>
+<div class="scroll-track"><div class="scroll-thumb"></div></div>
+<div class="scroll-arrow down">▼</div>
+</div>
+</div></div></div>
+</div>
+
+<!-- DROPDOWN: Gambling Games -->
+<div class="dropdown">
+<div class="dropdown-btn" onclick="toggleDropdown(this)">Gambling Games</div>
+<div class="dropdown-wrapper"><div class="dropdown-content-wrapper">
+<div class="dropdown-content">
+<div class="dropdown-scroll-viewport">
+<button onclick="launchNewTab('https://www.247blackjack.com/')">Blackjack</button>
+<button onclick="launchNewTab('https://www.247pool.com/')">Pool</button>
+<button onclick="launchNewTab('https://www.fakestake.fun/roulette')">Roulette</button>
+<button onclick="launchNewTab('https://www.247slots.org/')">Slots</button>
+<button onclick="launchNewTab('https://www.247freepoker.com/')">Poker</button>
+<button onclick="launchNewTab('https://plinko-game-online.github.io/')">Plinko</button>
+</div>
+<div class="custom-scrollbar">
+<div class="scroll-arrow up">▲</div>
+<div class="scroll-track"><div class="scroll-thumb"></div></div>
+<div class="scroll-arrow down">▼</div>
+</div>
+</div></div></div>
+</div>
+
+<!-- DROPDOWN: Bros Games -->
+<div class="dropdown">
+<div class="dropdown-btn" onclick="toggleDropdown(this)">Bros Games</div>
+<div class="dropdown-wrapper"><div class="dropdown-content-wrapper">
+<div class="dropdown-content">
+<div class="dropdown-scroll-viewport">
+<button onclick="launchNewTab('https://kartbros.io/')">KartBros</button>
+<button onclick="launchNewTab('https://footballbros.io/')">FootballBros</button>
+<button onclick="launchNewTab('https://basketbros.io/')">BasketBros</button>
+<button onclick="launchNewTab('https://baseballbros.io/')">BaseballBros</button>
+<button onclick="launchNewTab('https://soccerbros.gg/')">SoccerBros</button>
+</div>
+<div class="custom-scrollbar">
+<div class="scroll-arrow up">▲</div>
+<div class="scroll-track"><div class="scroll-thumb"></div></div>
+<div class="scroll-arrow down">▼</div>
+</div>
+</div></div></div>
+</div>
+
+<!-- DROPDOWN: .io Games -->
+<div class="dropdown">
+<div class="dropdown-btn" onclick="toggleDropdown(this)">.io Games</div>
+<div class="dropdown-wrapper"><div class="dropdown-content-wrapper">
+<div class="dropdown-content">
+<div class="dropdown-scroll-viewport">
+<button onclick="launchNewTab('https://roams.io')">mope.io</button>
+<button onclick="launchNewTab('https://1games.io/')">1games.io</button>
+<button onclick="launchNewTab('https://diep.io/')">diep.io</button>
+<button onclick="launchNewTab('https://deadshot.io/')">deadshot.io</button>
+<button onclick="launchNewTab('https://www.madkidgames.com/game/survivor-io')">Survivor!.io</button>
+<button onclick="launchNewTab('https://conqur.io/')">conqur.io</button>
+</div>
+<div class="custom-scrollbar">
+<div class="scroll-arrow up">▲</div>
+<div class="scroll-track"><div class="scroll-thumb"></div></div>
+<div class="scroll-arrow down">▼</div>
+</div>
+</div></div></div>
+</div>
+
+</div>
+
+<script>
+// WARNING: NEVER REMOVE ANY GAMES OR DROPDOWNS. SEARCH FUNCTIONALITY REMAINS EVEN THOUGH INPUT IS HIDDEN
+function launchNewTab(url){
+    const w = window.open("about:blank","_blank");
+    w.document.write(`<iframe src="${url}" style="border:none;width:100vw;height:100vh"></iframe>`);
+}
+
+function toggleDropdown(btn){
+    const d = btn.parentElement;
+    const isOpen = d.classList.contains("open");
+    document.querySelectorAll(".dropdown").forEach(x=>x.classList.remove("open"));
+    if(!isOpen) d.classList.add("open");
+}
+
+// SCROLLBAR LOGIC
+document.querySelectorAll('.dropdown').forEach(dropdown => {
+    const viewport = dropdown.querySelector('.dropdown-scroll-viewport');
+    const thumb = dropdown.querySelector('.scroll-thumb');
+    const track = dropdown.querySelector('.scroll-track');
+    if (!viewport || !thumb) return;
+
+    const updateThumb = () => {
+        const ratio = viewport.clientHeight / viewport.scrollHeight;
+        thumb.style.height = Math.max(ratio * track.clientHeight, 20) + 'px';
+        const scrollRatio = viewport.scrollTop / (viewport.scrollHeight - viewport.clientHeight);
+        thumb.style.top = scrollRatio * (track.clientHeight - thumb.offsetHeight) + 'px';
+    };
+
+    viewport.addEventListener('scroll', updateThumb);
+    window.addEventListener('resize', updateThumb);
+    updateThumb();
+
+    const upArrow = dropdown.querySelector('.scroll-arrow.up');
+    const downArrow = dropdown.querySelector('.scroll-arrow.down');
+
+    if(upArrow){
+        upArrow.addEventListener('click',()=>{viewport.scrollBy({top:-50,behavior:'smooth'});});
+    }
+    if(downArrow){
+        downArrow.addEventListener('click',()=>{viewport.scrollBy({top:50,behavior:'smooth'});});
+    }
+});
+</script>
+</body>
+</html>
